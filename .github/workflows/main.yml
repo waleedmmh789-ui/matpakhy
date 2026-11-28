@@ -323,8 +323,11 @@ jobs:
           name: matbakhy-release
           path: dist/*
 
-      - name: Publish GitHub Release (on tag)
-        if: startsWith(github.ref, 'refs/tags/v')
+      # إصدار على GitHub بعد كل بناء: تحمّل matbakhy.apk مباشرة على الهاتف بدون ملف zip
+      - name: Publish GitHub Release (every build)
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('build-{0}', github.run_number) }}
+          name: Matbakhy ${{ env.VERSION_NAME }}
+          target_commitish: ${{ github.sha }}
           files: dist/*
